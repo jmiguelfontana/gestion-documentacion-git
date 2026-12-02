@@ -1,0 +1,23 @@
+name: Clasificar nuevas incidencias
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  clasificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Etiquetar y comentar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ "${ISSUE_TITLE,,}" == *documentacion* ]]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label documentation
+          else
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label needs-triage
+          fi
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "Gracias por registrar la incidencia. El equipo revisará su clasificación."
